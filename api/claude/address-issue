@@ -1,0 +1,16 @@
+#!/bin/bash
+
+# Usage: address-issue <issue-json>
+# Accepts an issue JSON object and runs it through Claude Code.
+# Example: echo '{"title": "...", "body": "..."}' | address-issue
+
+ISSUE=$(cat)
+
+TITLE=$(echo "$ISSUE" | jq -r '.title')
+BODY=$(echo "$ISSUE" | jq -r '.body')
+
+claude --print "Please address the following GitHub issue:
+
+Title: $TITLE
+
+$BODY"

@@ -21,22 +21,12 @@ fi
 # Make all scripts executable
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 chmod +x "$SCRIPT_DIR"/gh-agent-*
+chmod +x "$SCRIPT_DIR"/api/gh/*
+chmod +x "$SCRIPT_DIR"/api/claude/*
 
-# Suggest updating the user's PATH (append to their profile)
+# Suggest updating the user's PATH
 if [[ ":$PATH:" != *":$SCRIPT_DIR:"* ]]; then
-    if [ -n "$ZSH_VERSION" ] || [ -f "$HOME/.zshrc" ]; then
-        PROFILE_FILE="$HOME/.zshrc"
-    elif [ -f "$HOME/.bashrc" ]; then
-        PROFILE_FILE="$HOME/.bashrc"
-    else
-        PROFILE_FILE="$HOME/.bash_profile"
-    fi
-
-    echo "Adding gh-agent scripts to your PATH in $PROFILE_FILE..."
-    echo "" >> "$PROFILE_FILE"
-    echo "# gh-agent-worker" >> "$PROFILE_FILE"
-    echo "export PATH=\"$SCRIPT_DIR:\$PATH\"" >> "$PROFILE_FILE"
-    echo "Done. Run 'source $PROFILE_FILE' or open a new terminal to apply changes."
-else
-    echo "gh-agent scripts are already in your PATH."
+    echo "To add gh-agent scripts to your PATH, run:"
+    echo ""
+    echo "  echo 'export PATH=\"$SCRIPT_DIR:\$PATH\"' >> ~/.zshrc  # or ~/.bashrc"
 fi

@@ -9,23 +9,20 @@ if [ -z "$ISSUE_ID" ]; then
     exit 1
 fi
 
-# Fetch the issue using gh-agent-fetch-issue
-ISSUE=$(gh-agent-fetch-issue "$ISSUE_ID")
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+
+# Fetch the issue using api/gh/get-issue
+ISSUE=$("$SCRIPT_DIR/api/gh/get-issue" "$ISSUE_ID")
 if [ -z "$ISSUE" ]; then
     echo "Error: Could not fetch issue $ISSUE_ID" >&2
     exit 1
 fi
 
 TITLE=$(echo "$ISSUE" | jq -r '.title')
-BODY=$(echo "$ISSUE" | jq -r '.body')
 ISSUE_NUMBER="${ISSUE_ID#github-}"
 
-# Start Claude code with the issue details as input
-claude --print "Please address the following GitHub issue:
-
-Title: $TITLE
-
-$BODY"
+# Run the issue through Claude
+echo "$ISSUE" | "$SCRIPT_DIR/api/claude/address-issue"
 
 # Commit the changes in the worktree/branch
 git add -A

@@ -13,8 +13,10 @@ if [ -z "$WORKTREES_LOCATION" ] || [ "$WORKTREES_LOCATION" = "null" ]; then
     exit 1
 fi
 
-# Fetch the issues using gh-agent-issues
-ISSUES=$(gh-agent-issues)
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+
+# Fetch the issues using api/gh/list-issues
+ISSUES=$("$SCRIPT_DIR/api/gh/list-issues")
 
 if [ -z "$ISSUES" ] || [ "$ISSUES" = "[]" ]; then
     echo "No open issues found."
@@ -45,5 +47,5 @@ echo "$ISSUES" | jq -c '.[]' | while read -r issue; do
     git worktree add -b "$BRANCH_NAME" "$WORKTREE_PATH"
 
     # cd into the worktree and start gh-agent-address-issue for that issue
-    (cd "$WORKTREE_PATH" && gh-agent-address-issue "$ISSUE_ID")
+    (cd "$WORKTREE_PATH" && "$SCRIPT_DIR/gh-agent-address-issue" "$ISSUE_ID")
 done

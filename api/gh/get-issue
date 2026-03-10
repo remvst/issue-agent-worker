@@ -1,11 +1,11 @@
 #!/bin/bash
 
-# Usage: gh-agent-fetch-issue <issue-id>
+# Usage: get-issue <issue-id>
 
 ISSUE_ID="$1"
 
 if [ -z "$ISSUE_ID" ]; then
-    echo "Usage: gh-agent-fetch-issue <issue-id>" >&2
+    echo "Usage: get-issue <issue-id>" >&2
     exit 1
 fi
 
