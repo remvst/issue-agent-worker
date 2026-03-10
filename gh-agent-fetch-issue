@@ -1,0 +1,10 @@
+#!/bin/bash
+
+# TODO fetch the issue
+# TODO output the issue in the following format:
+{
+    "id": "github-xxx",
+    "title": "Issue title",
+    "body": "Issue body",
+    "labels": ["label1", "label2"],
+}

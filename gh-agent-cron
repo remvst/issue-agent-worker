@@ -1,0 +1,19 @@
+#!/bin/bash
+
+# TODO fetch the issues using gh-agent-issues
+
+# TODO read the config from gh-agent-config.json
+
+# TODO fix this loop
+for issue in issues ; do
+    ISSUE_ID=$(echo $issue | jq -r '.id') # fix this
+
+    BRANCH_NAME="gh-agent-issue-$ISSUE_ID"
+    WORKTREE_NAME="gh-agent-issue-$ISSUE_ID"
+
+    # TODO check if a branch or a worktree already exist. If they exist, skip this issue
+
+    # TODO otherwise, create a worktree for this issue (location read from gh-agent-config.json)
+    # TODO cd into the worktree
+    # TODO start gh-agent-address-issue for that issue
+done

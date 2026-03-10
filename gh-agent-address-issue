@@ -1,0 +1,8 @@
+#!/bin/bash
+
+# Usage: gh-agent-fetch-issue <issue-id>
+
+# TODO fetch the issue using gh-agent-fetch-issue
+# TODO start Claude code with the issue details (title + body) as input
+# TODO once Claude code is done, commit the changes in the worktree/branch
+# TODO open a github PR with the changes

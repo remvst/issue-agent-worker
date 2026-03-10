@@ -1,0 +1,5 @@
+#!/bin/bash
+
+# TODO make sure gh CLI is installed
+# TODO make sure claude CLI is installed
+# TODO suggest updating the user's PATH (append to their profile)
