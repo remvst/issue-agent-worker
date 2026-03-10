@@ -20,13 +20,13 @@ fi
 
 # Make all scripts executable
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-chmod +x "$SCRIPT_DIR"/gh-agent-*
+chmod +x "$SCRIPT_DIR"/issue-agent-*
 chmod +x "$SCRIPT_DIR"/api/gh/*
 chmod +x "$SCRIPT_DIR"/api/claude/*
 
 # Suggest updating the user's PATH
 if [[ ":$PATH:" != *":$SCRIPT_DIR:"* ]]; then
-    echo "To add gh-agent scripts to your PATH, run:"
+    echo "To add issue-agent scripts to your PATH, run:"
     echo ""
     echo "  echo 'export PATH=\"$SCRIPT_DIR:\$PATH\"' >> ~/.zshrc  # or ~/.bashrc"
 fi

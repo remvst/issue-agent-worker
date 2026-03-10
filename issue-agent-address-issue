@@ -1,0 +1,37 @@
+#!/bin/bash
+
+# Usage: issue-agent-address-issue <issue-id>
+
+ISSUE_ID="$1"
+
+if [ -z "$ISSUE_ID" ]; then
+    echo "Usage: issue-agent-address-issue <issue-id>" >&2
+    exit 1
+fi
+
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+
+CONFIG_FILE="issue-agent-config.json"
+if [ ! -f "$CONFIG_FILE" ]; then
+    echo "Error: $CONFIG_FILE not found. Please create it based on issue-agent-config.sample.json" >&2
+    exit 1
+fi
+
+GET_ISSUE=$(jq -r '.api["get-issue"] // empty' "$CONFIG_FILE")
+GET_ISSUE="${GET_ISSUE:-$SCRIPT_DIR/api/gh/get-issue}"
+
+ADDRESS_ISSUE=$(jq -r '.api["address-issue"] // empty' "$CONFIG_FILE")
+ADDRESS_ISSUE="${ADDRESS_ISSUE:-$SCRIPT_DIR/api/claude/address-issue}"
+
+# Fetch the issue
+ISSUE=$("$GET_ISSUE" "$ISSUE_ID")
+if [ -z "$ISSUE" ]; then
+    echo "Error: Could not fetch issue $ISSUE_ID" >&2
+    exit 1
+fi
+
+TITLE=$(echo "$ISSUE" | jq -r '.title')
+ISSUE_NUMBER="${ISSUE_ID#github-}"
+
+# Run the issue through the address-issue API
+echo "$ISSUE" | "$ADDRESS_ISSUE"

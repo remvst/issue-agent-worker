@@ -1,9 +1,9 @@
 #!/bin/bash
 
-# Read the config from gh-agent-config.json
-CONFIG_FILE="gh-agent-config.json"
+# Read the config from issue-agent-config.json
+CONFIG_FILE="issue-agent-config.json"
 if [ ! -f "$CONFIG_FILE" ]; then
-    echo "Error: $CONFIG_FILE not found. Please create it based on gh-agent-config.sample.json" >&2
+    echo "Error: $CONFIG_FILE not found. Please create it based on issue-agent-config.sample.json" >&2
     exit 1
 fi
 
@@ -15,8 +15,11 @@ fi
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
-# Fetch the issues using api/gh/list-issues
-ISSUES=$("$SCRIPT_DIR/api/gh/list-issues")
+LIST_ISSUES=$(jq -r '.api["list-issues"] // empty' "$CONFIG_FILE")
+LIST_ISSUES="${LIST_ISSUES:-$SCRIPT_DIR/api/gh/list-issues}"
+
+# Fetch the issues
+ISSUES=$("$LIST_ISSUES")
 
 if [ -z "$ISSUES" ] || [ "$ISSUES" = "[]" ]; then
     echo "No open issues found."
@@ -27,8 +30,8 @@ fi
 echo "$ISSUES" | jq -c '.[]' | while read -r issue; do
     ISSUE_ID=$(echo "$issue" | jq -r '.id')
 
-    BRANCH_NAME="gh-agent-issue-$ISSUE_ID"
-    WORKTREE_NAME="gh-agent-issue-$ISSUE_ID"
+    BRANCH_NAME="issue-agent-$ISSUE_ID"
+    WORKTREE_NAME="issue-agent-$ISSUE_ID"
     WORKTREE_PATH="$WORKTREES_LOCATION/$WORKTREE_NAME"
 
     # Check if a branch or a worktree already exist. If they exist, skip this issue
@@ -46,6 +49,6 @@ echo "$ISSUES" | jq -c '.[]' | while read -r issue; do
     mkdir -p "$WORKTREES_LOCATION"
     git worktree add -b "$BRANCH_NAME" "$WORKTREE_PATH"
 
-    # cd into the worktree and start gh-agent-address-issue for that issue
-    (cd "$WORKTREE_PATH" && "$SCRIPT_DIR/gh-agent-address-issue" "$ISSUE_ID")
+    # cd into the worktree and start issue-agent-address-issue for that issue
+    (cd "$WORKTREE_PATH" && "$SCRIPT_DIR/issue-agent-address-issue" "$ISSUE_ID")
 done
