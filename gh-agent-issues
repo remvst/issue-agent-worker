@@ -1,11 +1,4 @@
 #!/bin/bash
 
-# TODO fetch issues from Github using gh CLI
-# Only pull open issues
-
-# TODO output issues in the following JSON format:
-[{
-    "id": "github-xxx"
-}, {
-    "id": "github-xxx"
-}]
+# Fetch open issues from GitHub using gh CLI
+gh issue list --state open --json number | jq '[.[] | {id: ("github-" + (.number | tostring))}]'

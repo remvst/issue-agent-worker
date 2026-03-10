@@ -1,8 +1,42 @@
 #!/bin/bash
 
-# Usage: gh-agent-fetch-issue <issue-id>
+# Usage: gh-agent-address-issue <issue-id>
 
-# TODO fetch the issue using gh-agent-fetch-issue
-# TODO start Claude code with the issue details (title + body) as input
-# TODO once Claude code is done, commit the changes in the worktree/branch
-# TODO open a github PR with the changes
+ISSUE_ID="$1"
+
+if [ -z "$ISSUE_ID" ]; then
+    echo "Usage: gh-agent-address-issue <issue-id>" >&2
+    exit 1
+fi
+
+# Fetch the issue using gh-agent-fetch-issue
+ISSUE=$(gh-agent-fetch-issue "$ISSUE_ID")
+if [ -z "$ISSUE" ]; then
+    echo "Error: Could not fetch issue $ISSUE_ID" >&2
+    exit 1
+fi
+
+TITLE=$(echo "$ISSUE" | jq -r '.title')
+BODY=$(echo "$ISSUE" | jq -r '.body')
+ISSUE_NUMBER="${ISSUE_ID#github-}"
+
+# Start Claude code with the issue details as input
+claude --print "Please address the following GitHub issue:
+
+Title: $TITLE
+
+$BODY"
+
+# Commit the changes in the worktree/branch
+git add -A
+git commit -m "Fix #$ISSUE_NUMBER: $TITLE"
+
+# Open a GitHub PR with the changes
+gh pr create \
+    --title "Fix #$ISSUE_NUMBER: $TITLE" \
+    --body "This PR addresses issue #$ISSUE_NUMBER.
+
+$BODY
+
+---
+*Automated by gh-agent*"
