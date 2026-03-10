@@ -1,8 +1,0 @@
-{
-    "worktreesLocation": "path/to/worktrees",
-    "api": {
-        "list-issues": "path/to/list-issues",
-        "get-issue": "path/to/get-issue",
-        "address-issue": "path/to/address-issue"
-    }
-}

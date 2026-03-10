@@ -1,0 +1,7 @@
+{
+    "worktreesLocation": "~/.issue-agent-worker/worktrees",
+    "api": {
+        "list-issues": "api/gh/list-issues",
+        "address-issue": "api/claude/address-issue"
+    }
+}

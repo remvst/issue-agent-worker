@@ -11,10 +11,9 @@ This is a set of Bash scripts intended to regularly pull issues from your Github
 ## Install
 
 1. Clone this repository
-2. From the root, run `./setup` (this will add the scripts to your PATH and make them executable)
+2. From the root, run `./setup` (this will suggest adding `bin/` to your PATH)
 3. Open a new terminal or source your shell profile
-4. Copy `issue-agent-config.sample.json` to `issue-agent-config.json` in your repository and configure it
-5. `cd` into your repository
+4. `cd` into your repository
 
 ## Usage
 
@@ -22,29 +21,28 @@ This is a set of Bash scripts intended to regularly pull issues from your Github
 
 ## Scripts
 
-- **`issue-agent-cron`** — Main entry point. Fetches open issues and processes each one in its own git worktree.
-- **`issue-agent-address-issue <issue-id>`** — Fetches an issue, runs it through the configured agent, commits the result, and opens a PR.
+- **`issue-agent-cron`** — Fetches open issues and processes each one in its own git worktree, piping each issue to the configured `address-issue` script.
 
 ### API (`api/`)
 
 Internal scripts used by the above. Not added to PATH.
 
-- **`api/gh/list-issues`** — Lists open GitHub issues as JSON.
-- **`api/gh/get-issue <issue-id>`** — Fetches a single issue's details as JSON.
+- **`api/gh/list-issues`** — Lists open GitHub issues as JSON, including ID, title, body, author, and labels.
 - **`api/claude/address-issue`** — Accepts an issue JSON object via stdin and runs it through Claude Code.
 
 ## Configuration (`issue-agent-config.json`)
 
+Configuration is optional. Place an `issue-agent-config.json` in your repository to override defaults. If not present, `issue-agent-config.default.json` (bundled with the scripts) is used.
+
 ```json
 {
-    "worktreesLocation": "/path/to/worktrees",
+    "worktreesLocation": "~/.issue-agent-worker/worktrees",
     "api": {
-        "list-issues": "path/to/list-issues",
-        "get-issue": "path/to/get-issue",
-        "address-issue": "path/to/address-issue"
+        "list-issues": "api/gh/list-issues",
+        "address-issue": "api/claude/address-issue"
     }
 }
 ```
 
-- **`worktreesLocation`** — Directory where git worktrees will be created for each issue.
-- **`api`** — Optional. Override the default API scripts. Defaults to the bundled `api/gh/` and `api/claude/` scripts.
+- **`worktreesLocation`** — Directory where git worktrees will be created for each issue. Defaults to `~/.issue-agent-worker/worktrees`.
+- **`api`** — Override the default API scripts. Paths are relative to the config file. Defaults to the bundled `api/gh/` and `api/claude/` scripts.

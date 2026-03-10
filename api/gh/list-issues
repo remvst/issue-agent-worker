@@ -1,4 +1,10 @@
 #!/bin/bash
 
 # Fetch open issues from GitHub using gh CLI
-gh issue list --state open --json number | jq '[.[] | {id: ("github-" + (.number | tostring))}]'
+gh issue list --state open --json number,title,body,author,labels | jq '[.[] | {
+    id: ("github-" + (.number | tostring)),
+    title: .title,
+    body: .body,
+    author: .author.login,
+    labels: [.labels[].name]
+}]'

@@ -1,0 +1,57 @@
+#!/bin/bash
+
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+REPO_DIR="$(dirname "$SCRIPT_DIR")"
+
+# Use issue-agent-config.json if present, otherwise fall back to the default config
+if [ -f "issue-agent-config.json" ]; then
+    CONFIG_FILE="$(pwd)/issue-agent-config.json"
+else
+    CONFIG_FILE="$REPO_DIR/issue-agent-config.default.json"
+fi
+
+CONFIG_DIR="$(cd "$(dirname "$CONFIG_FILE")" && pwd)"
+
+WORKTREES_LOCATION=$(jq -r '.worktreesLocation // empty' "$CONFIG_FILE")
+WORKTREES_LOCATION="${WORKTREES_LOCATION/#\~/$HOME}"
+
+LIST_ISSUES=$(jq -r '.api["list-issues"] // empty' "$CONFIG_FILE")
+[[ "$LIST_ISSUES" != /* ]] && LIST_ISSUES="$CONFIG_DIR/$LIST_ISSUES"
+
+ADDRESS_ISSUE=$(jq -r '.api["address-issue"] // empty' "$CONFIG_FILE")
+[[ "$ADDRESS_ISSUE" != /* ]] && ADDRESS_ISSUE="$CONFIG_DIR/$ADDRESS_ISSUE"
+
+# Fetch the issues
+ISSUES=$("$LIST_ISSUES")
+
+if [ -z "$ISSUES" ] || [ "$ISSUES" = "[]" ]; then
+    echo "No open issues found."
+    exit 0
+fi
+
+# Loop through issues
+echo "$ISSUES" | jq -c '.[]' | while read -r issue; do
+    ISSUE_ID=$(echo "$issue" | jq -r '.id')
+
+    BRANCH_NAME="issue-agent-$ISSUE_ID"
+    WORKTREE_NAME="issue-agent-$ISSUE_ID"
+    WORKTREE_PATH="$WORKTREES_LOCATION/$WORKTREE_NAME"
+
+    # Check if a branch or a worktree already exist. If they exist, skip this issue
+    if git branch --list "$BRANCH_NAME" | grep -q "$BRANCH_NAME"; then
+        echo "Branch $BRANCH_NAME already exists, skipping issue $ISSUE_ID"
+        continue
+    fi
+
+    if [ -d "$WORKTREE_PATH" ]; then
+        echo "Worktree $WORKTREE_PATH already exists, skipping issue $ISSUE_ID"
+        continue
+    fi
+
+    # Create a worktree for this issue
+    echo mkdir -p "$WORKTREES_LOCATION"
+    # echo git worktree add -b "$BRANCH_NAME" "$WORKTREE_PATH"
+
+    # cd into the worktree and address the issue
+    # (cd "$WORKTREE_PATH" && echo "$issue" | "$ADDRESS_ISSUE")
+done
